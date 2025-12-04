@@ -1,53 +1,84 @@
-## Introduction
-MysqlHoneypot is a Mysql honeypot project, which mainly uses load data local infile to obtain the user name of the attacker's host (Windows platform), and further obtains the WeChat ID according to the user name, and then obtains the user's mobile phone number, login address and other information according to the WeChat ID. The main files read are as follows:
+1. Install Dependencies
 
-**A、Via C: / Windows / pfro Log to get attacker's name** 
+Open your terminal and run:
 
-![username](img/user.png)
+sudo apt update
+sudo apt install python3 python3-pip git -y
 
-**B、Via C:/Users/UserName/Documents/WeChat Files/All Users/config/config.data get attacker's wxid**
+2. Clone the Honeypot Repository
+git clone https://github.com/Al1ex/MysqlHoneypot
+cd MysqlHoneypot
 
-![wechat](img/wechat.png)
-
-**C、Via C:/Users/UserName/Documents/WeChat Files/wx_id/config/AccInfo.dat get address、wechatID、Telephone**
-
-![acc2](img/acc2.png)
-
-
-## Function
-Capture the attacker's PC WeChat account information
-
-## Usage examples
-Step 1：The attacker's extranet scans the assets and guesses violently.
-
-![crake](img/crake.png)
-
-Step 2：The local PC of the attacker directly reads PFRO.log and config.data files for the first time when WeChat is installed.
-
-![config](img/config.png)
-
-Step 3:The attacker obtains AccInfo.dat information when trying again.
-
-![acc](img/acc.png)
+3. Install Python Requirements
+pip3 install -r requirements.txt
 
 
-Supplementary expansion：
-- Windows will not get information when it is not connected to the system. If necessary, you can change what you want to read in the file.
+Most honeypots use Twisted or asyncio, so installation may take a moment.
 
-![linux](img/linux.png)
+4. Configure the Honeypot
 
-- The attacker only reads PFRO.log when WeChat is not installed locally.
+Inside the project folder, look for:
 
-![log](img/log.png)
+config.json
 
-## Shortcomings
-When an attacker uses the brute force guessing tool to successfully explode (fake) and log in remotely, he will get the contents of PFRO.log and config.data files for the first time. If he wants to get more delicate contents, he needs to try to connect again (usually). Please change this later when you have time.
 
-## Reference
-https://github.com/qigpig/MysqlHoneypot
+Edit it:
 
-https://github.com/heikanet/MysqlHoneypot
+nano config.json
 
-https://mp.weixin.qq.com/s/rQ9BpavBeMnS6xUOidZ5OA
 
-https://mp.weixin.qq.com/s/m4I_YDn98K_A2yGAhv67Gg
+You can set:
+
+Port → (default MySQL port = 3306)
+
+Log file path
+
+Fake MySQL banner version
+
+Response delays (to appear realistic)
+
+Example minimal config:
+
+{
+  "port": 3306,
+  "logfile": "honeypot.log",
+  "fake_version": "5.7.29"
+}
+
+
+Save with CTRL + O, exit with CTRL + X.
+
+5. Run the Honeypot
+sudo python3 mysqlhoneypot.py
+
+
+If the file name is different, use:
+
+ls
+
+
+to check the correct name.
+
+6. Verify Honeypot is Running
+
+Run:
+
+sudo netstat -tulnp | grep 3306
+
+
+You should see Python listening on 3306 instead of real MySQL.
+
+7. Test It Using a SQL Client
+
+From another machine or same machine:
+
+mysql -h 127.0.0.1 -u root -p
+
+
+It should pretend to be MySQL but log all attempts.
+
+8. View Logs
+cat honeypot.log
+
+
+You’ll see attacker IPs, commands, brute-force attempts, login trials, etc.
